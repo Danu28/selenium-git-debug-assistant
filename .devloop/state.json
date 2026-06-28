@@ -1,0 +1,29 @@
+{
+  "project": {
+    "name": "Selenium Git Debug Assistant",
+    "description": "Java CLI PoC for tracing Selenium test failures to suspicious Git commits",
+    "created_at": "2026-06-28T00:00:00Z"
+  },
+  "execution": {
+    "mode": "execution",
+    "current_task_id": 2,
+    "last_completed_task_id": 1,
+    "status": "idle",
+    "last_updated": "2026-06-28T05:55:00Z"
+  },
+  "progress": {
+    "total_tasks": 6,
+    "completed_tasks": [1],
+    "pending_tasks": [2, 3, 4, 5, 6]
+  },
+  "error": {
+    "has_error": false,
+    "last_error_message": null,
+    "last_failed_task_id": null,
+    "error_count": 0
+  },
+  "checkpoint": {
+    "last_safe_state": "Project Foundation targets Java 17 and is ready for normal Maven validation",
+    "last_checkpoint_at": "2026-06-28T05:55:00Z"
+  }
+}

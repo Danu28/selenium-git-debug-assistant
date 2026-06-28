@@ -1,0 +1,251 @@
+# Selenium Git Debug Assistant - Requirements
+
+## 1. Role And Objective
+
+Build a production-quality proof of concept for a CLI-based Selenium Git Debug
+Assistant. The tool identifies Git commits that are most likely responsible for
+a Selenium test failure by tracing a breaking test method, comparing branches,
+detecting changed methods, and reporting suspicious commits with clear reasons.
+
+The solution should be designed as a maintainable Java developer tool that can
+later evolve into an enterprise-grade product.
+
+## 2. Inputs
+
+The CLI must accept:
+
+- Repository path
+- Passing branch
+- Failing branch
+- Breaking point as a fully qualified Java method name
+
+Example:
+
+```text
+Repository : C:\Projects\Banking
+Passing    : maintenance/25.2
+Failing    : main
+Method     : com.company.tests.LoginTest.loginWithValidUser
+```
+
+## 3. Expected Output
+
+The CLI must produce a professional console report that explains the analysis:
+
+```text
+Breaking Method
+  |
+  v
+Methods Called
+  |
+  v
+Changed Methods
+  |
+  v
+Suspicious Git Commits
+  |
+  v
+Confidence Score
+  |
+  v
+Reason
+```
+
+## 4. Functional Workflow
+
+The PoC must implement this execution pipeline:
+
+```text
+Validate Input
+  |
+  v
+Load Git Repository
+  |
+  v
+Checkout Passing Branch
+  |
+  v
+Locate Breaking Method
+  |
+  v
+Parse Java AST With JavaParser
+  |
+  v
+Extract First-Level Method Calls
+  |
+  v
+Checkout Failing Branch
+  |
+  v
+Compare Methods
+  |
+  v
+Identify Changed Methods
+  |
+  v
+Retrieve Git History
+  |
+  v
+Generate Console Report
+```
+
+## 5. Scope
+
+Build only the PoC.
+
+In scope:
+
+- CLI execution
+- Input validation
+- Git repository loading
+- Branch checkout
+- Branch comparison
+- Java AST parsing
+- Breaking method lookup
+- First-level method call extraction
+- Changed method detection
+- Git history lookup
+- Suspicious commit reporting
+- Confidence scoring with explainable reasons
+
+Out of scope:
+
+- HTML reports
+- GUI
+- Jenkins plugin
+- IntelliJ plugin
+- REST API
+- AI-based ranking
+- Multi-module repositories
+- Cucumber
+- Playwright
+- Appium
+
+## 6. Technology Stack
+
+- Java 17
+- Maven
+- JGit
+- JavaParser
+- Picocli
+- JUnit 5
+- SLF4J
+
+## 7. Architecture Requirements
+
+Use layered architecture with clear boundaries and constructor injection.
+
+Suggested package structure:
+
+```text
+src/main/java
+  cli/
+  git/
+  parser/
+  analyzer/
+  diff/
+  service/
+  model/
+  util/
+  exception/
+
+src/test/java
+src/main/resources
+docs/
+```
+
+Design principles:
+
+- SOLID principles
+- Clean code
+- High cohesion
+- Low coupling
+- Small, cohesive classes
+- Meaningful names
+- Robust exception handling
+- Extensible design
+- No unnecessary frameworks
+
+## 8. Git Capabilities
+
+The PoC must support:
+
+- Repository loading
+- Branch checkout
+- Branch comparison
+- Changed files detection
+- Changed methods detection
+- Git log lookup
+- Git show lookup
+
+The design should allow future support for:
+
+- git blame
+- git bisect
+- git cherry
+
+## 9. Java Parsing Requirements
+
+- Java source must be parsed with JavaParser AST.
+- Regex-based Java parsing is prohibited.
+- The tool must locate a fully qualified breaking method.
+- The tool must extract first-level method calls from the breaking method.
+- The tool must compare method bodies across branches to identify changed methods.
+
+## 10. Development Process
+
+Implement the project incrementally, one module at a time.
+
+For each module:
+
+1. Explain its purpose.
+2. Explain architecture and design decisions.
+3. Discuss alternatives and trade-offs.
+4. Generate production-quality implementation.
+5. Generate unit tests.
+6. Show expected console output when applicable.
+7. Suggest future improvements.
+8. Stop and wait for approval before continuing.
+
+## 11. First Module: Project Foundation
+
+Begin with Project Foundation only.
+
+The first module must include:
+
+- Overall architecture
+- Maven project setup
+- Dependency selection
+- Package structure
+- Logging configuration
+- CLI entry point
+- Initial project skeleton
+- Initial unit test setup
+
+Do not implement Git analysis or Java parsing until the foundation is reviewed
+and approved.
+
+## 12. Code Quality Standards
+
+- Never parse Java source using regex.
+- Use JavaParser AST exclusively.
+- Follow the Single Responsibility Principle.
+- Use constructor injection only.
+- Keep modules small and reviewable.
+- Write unit tests for every module.
+- Avoid shortcuts that reduce extensibility.
+- Minimize technical debt.
+- Pause and explain before applying a better design that changes the agreed plan.
+
+## 13. Definition Of Done
+
+The PoC is complete when it can:
+
+- Load a Git repository.
+- Compare two branches.
+- Locate the breaking method.
+- Parse Java code using JavaParser.
+- Extract first-level method dependencies.
+- Detect changed methods.
+- Identify related Git commits.
+- Generate a professional CLI report explaining the likely cause of the failure.
