@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "total_tasks": 0,
+    "created_at": "2026-01-01T00:00:00Z",
+    "last_updated": "2026-01-01T00:00:00Z",
+    "version": "1.0"
+  },
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Setup project structure",
+      "description": "Initialize project folders, dependencies, and base configuration files",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": [],
+      "estimated_effort": "low",
+      "type": "setup",
+      "created_at": "2026-01-01T00:00:00Z",
+      "completed_at": null,
+      "notes": null,
+      "files_created": [],
+      "files_modified": []
+    }
+  ]
+}

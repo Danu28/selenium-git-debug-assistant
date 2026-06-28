@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dev Loop"
+  short_description: "Help with Dev Loop task workflows"
+  default_prompt: "Use $dev-loop to scaffold or run a controlled plan-execute-debug workflow in this repository."

@@ -42,7 +42,7 @@ public final class JavaParserService {
     }
 
     private List<MethodCall> extractFirstLevelCalls(MethodDeclaration method) {
-        Set<Integer> seenLines = new HashSet<>();
+        Set<String> seenMethods = new HashSet<>();
         List<MethodCall> calls = new ArrayList<>();
 
         if (method.getBody().isEmpty()) {
@@ -52,12 +52,13 @@ public final class JavaParserService {
         NodeList<Statement> statements = method.getBody().get().getStatements();
         for (Statement statement : statements) {
             statement.findAll(MethodCallExpr.class).forEach(expr -> {
-                int line = expr.getBegin().map(p -> p.line).orElse(0);
-                if (seenLines.add(line)) {
+                String methodName = expr.getNameAsString();
+                if (seenMethods.add(methodName)) {
                     String scope = expr.getScope()
                             .map(Object::toString)
                             .orElse(null);
-                    calls.add(new MethodCall(scope, expr.getNameAsString(), line));
+                    int line = expr.getBegin().map(p -> p.line).orElse(0);
+                    calls.add(new MethodCall(scope, methodName, line));
                 }
             });
         }

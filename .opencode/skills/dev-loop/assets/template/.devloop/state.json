@@ -1,0 +1,29 @@
+{
+  "project": {
+    "name": "My Project",
+    "description": "Short description of what is being built",
+    "created_at": "2026-01-01T00:00:00Z"
+  },
+  "execution": {
+    "mode": "planning",
+    "current_task_id": 1,
+    "last_completed_task_id": 0,
+    "status": "idle",
+    "last_updated": "2026-01-01T00:00:00Z"
+  },
+  "progress": {
+    "total_tasks": 0,
+    "completed_tasks": [],
+    "pending_tasks": []
+  },
+  "error": {
+    "has_error": false,
+    "last_error_message": null,
+    "last_failed_task_id": null,
+    "error_count": 0
+  },
+  "checkpoint": {
+    "last_safe_state": null,
+    "last_checkpoint_at": null
+  }
+}
