@@ -2,7 +2,7 @@
   "metadata": {
     "total_tasks": 6,
     "created_at": "2026-06-28T00:00:00Z",
-    "last_updated": "2026-06-28T06:04:28Z",
+    "last_updated": "2026-06-28T11:56:35Z",
     "version": "1.0"
   },
   "tasks": [
@@ -86,15 +86,21 @@
       "id": 4,
       "title": "Implement Java method parsing",
       "description": "Use JavaParser AST to locate the breaking method and extract first-level method calls.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "dependencies": [1, 2],
       "estimated_effort": "high",
       "type": "implementation",
       "created_at": "2026-06-28T00:00:00Z",
-      "completed_at": null,
-      "notes": null,
-      "files_created": [],
+      "completed_at": "2026-06-28T11:56:35Z",
+      "notes": "Added JavaParserService for AST parsing, MethodCall and ParsedMethod models, and JavaParserException. `mvn test` passes with 16 tests.",
+      "files_created": [
+        "src/main/java/com/seleniumgitdebugassistant/model/MethodCall.java",
+        "src/main/java/com/seleniumgitdebugassistant/model/ParsedMethod.java",
+        "src/main/java/com/seleniumgitdebugassistant/parser/JavaParserException.java",
+        "src/main/java/com/seleniumgitdebugassistant/parser/JavaParserService.java",
+        "src/test/java/com/seleniumgitdebugassistant/parser/JavaParserServiceTest.java"
+      ],
       "files_modified": []
     },
     {
