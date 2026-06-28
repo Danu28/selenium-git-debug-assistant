@@ -77,8 +77,8 @@ public final class AnalysisService {
                     .collect(Collectors.toSet());
 
             boolean breakingChanged = false;
-            String breakingPassingSource = "";
-            String breakingFailingSource = "";
+            String breakingPassingBody = "";
+            String breakingFailingBody = "";
 
             for (GitChangedFile changedFile : javaFiles) {
                 String path = changedFile.displayPath();
@@ -89,8 +89,10 @@ public final class AnalysisService {
                     breakingChanged = diffAnalyzer.methodChanged(
                             passingSource, failingSource, simpleClassName, methodName);
                     if (breakingChanged) {
-                        breakingPassingSource = passingSource;
-                        breakingFailingSource = failingSource;
+                        breakingPassingBody = diffAnalyzer.tryExtractMethodBody(
+                                passingSource, simpleClassName, methodName).orElse("");
+                        breakingFailingBody = diffAnalyzer.tryExtractMethodBody(
+                                failingSource, simpleClassName, methodName).orElse("");
                     }
                 }
             }
@@ -106,10 +108,17 @@ public final class AnalysisService {
                     boolean changed = diffAnalyzer.methodChanged(
                             passingSource, failingSource, simpleClassName, calledMethodName);
 
+                    String passBody = changed
+                            ? diffAnalyzer.tryExtractMethodBody(
+                                    passingSource, simpleClassName, calledMethodName).orElse("")
+                            : "";
+                    String failBody = changed
+                            ? diffAnalyzer.tryExtractMethodBody(
+                                    failingSource, simpleClassName, calledMethodName).orElse("")
+                            : "";
+
                     callGraphChanges.add(new ChangedMethod(
-                            className, calledMethodName, path,
-                            changed ? passingSource : "",
-                            changed ? failingSource : ""));
+                            className, calledMethodName, path, passBody, failBody));
                 }
             }
 
@@ -117,7 +126,8 @@ public final class AnalysisService {
                     .filter(ChangedMethod::changed)
                     .toList();
 
-            return new AnalysisResult(breakingFqn, breakingChanged, filtered);
+            return new AnalysisResult(breakingFqn, breakingChanged,
+                    breakingPassingBody, breakingFailingBody, filtered);
         }
     }
 }

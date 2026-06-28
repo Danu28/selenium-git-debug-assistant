@@ -30,17 +30,25 @@ public final class ReportGenerator {
         if (result.breakingMethodChanged()) {
             sb.append("  The breaking method itself has changed between branches.\n");
             sb.append("  This is a strong indicator that this method's modification\n");
-            sb.append("  introduced the regression.\n\n");
+            sb.append("  introduced the regression.\n");
+            sb.append("\n");
+            appendBodyDiff(sb, result.breakingPassingBody(), result.breakingFailingBody());
+            sb.append("\n");
         }
 
         if (!changedMethods.isEmpty()) {
-            sb.append("Changed Methods in Call Graph:\n");
+            sb.append("\nChanged Methods in Call Graph:\n");
             for (ChangedMethod cm : changedMethods) {
                 sb.append("  [CHANGED] ").append(cm.fullyQualifiedMethod()).append("\n");
                 sb.append("            File: ").append(cm.filePath()).append("\n");
                 sb.append("            Reason: Method body differs between branches.\n");
                 sb.append("            This method is called by the breaking test and\n");
-                sb.append("            its modification may have caused the failure.\n\n");
+                sb.append("            its modification may have caused the failure.\n");
+                if (!cm.passingSource().isEmpty() || !cm.failingSource().isEmpty()) {
+                    sb.append("\n");
+                    appendBodyDiff(sb, cm.passingSource(), cm.failingSource());
+                }
+                sb.append("\n");
             }
         } else if (!result.breakingMethodChanged()) {
             sb.append("  No changed methods detected in the call graph.\n");
@@ -56,6 +64,61 @@ public final class ReportGenerator {
         sb.append(separator());
 
         return sb.toString();
+    }
+
+    private void appendBodyDiff(StringBuilder sb, String passingBody, String failingBody) {
+        boolean passEmpty = passingBody == null || passingBody.isBlank();
+        boolean failEmpty = failingBody == null || failingBody.isBlank();
+
+        if (passEmpty && failEmpty) {
+            sb.append("            (empty body in both branches)\n");
+            return;
+        }
+        if (passEmpty) {
+            sb.append("            --- Method not present in passing branch ---\n");
+            indentLines(sb, failingBody, 12);
+            return;
+        }
+        if (failEmpty) {
+            sb.append("            --- Method removed in failing branch ---\n");
+            indentLines(sb, passingBody, 12);
+            return;
+        }
+
+        sb.append("            --- Body diff (passing vs failing) ---\n");
+
+        String[] passLines = passingBody.split("\n", -1);
+        String[] failLines = failingBody.split("\n", -1);
+
+        int maxLen = Math.max(passLines.length, failLines.length);
+        boolean hasDifferences = false;
+
+        for (int i = 0; i < maxLen; i++) {
+            String p = i < passLines.length ? passLines[i] : null;
+            String f = i < failLines.length ? failLines[i] : null;
+
+            if (Objects.equals(p, f)) {
+                sb.append("             ").append(p).append("\n");
+            } else {
+                hasDifferences = true;
+                if (p != null) {
+                    sb.append("          -  ").append(p).append("\n");
+                }
+                if (f != null) {
+                    sb.append("          +  ").append(f).append("\n");
+                }
+            }
+        }
+
+        if (!hasDifferences) {
+            sb.append("             (identical structure, whitespace only)\n");
+        }
+    }
+
+    private void indentLines(StringBuilder sb, String text, int indent) {
+        for (String line : text.split("\n", -1)) {
+            sb.append(" ".repeat(indent)).append(line).append("\n");
+        }
     }
 
     public int calculateConfidence(AnalysisResult result) {

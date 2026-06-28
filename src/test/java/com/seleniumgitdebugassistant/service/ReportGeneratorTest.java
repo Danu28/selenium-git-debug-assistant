@@ -31,7 +31,7 @@ class ReportGeneratorTest {
 
     @Test
     void scoreIsNinetyWhenBreakingMethodChanged() {
-        AnalysisResult result = new AnalysisResult("com.example.Test.method", true, List.of());
+        AnalysisResult result = new AnalysisResult("com.example.Test.method", true, "", "", List.of());
 
         int score = generator.calculateConfidence(result);
 
@@ -42,7 +42,7 @@ class ReportGeneratorTest {
     void scoreIsSeventyWhenCallGraphMethodChanged() {
         ChangedMethod changed = new ChangedMethod(
                 "com.example.Test", "helper", "src/Test.java", "old body", "new body");
-        AnalysisResult result = new AnalysisResult("com.example.Test.method", false, List.of(changed));
+        AnalysisResult result = new AnalysisResult("com.example.Test.method", false, "", "", List.of(changed));
 
         int score = generator.calculateConfidence(result);
 
@@ -53,7 +53,7 @@ class ReportGeneratorTest {
     void scoreIsNinetyFiveWhenBothChanged() {
         ChangedMethod changed = new ChangedMethod(
                 "com.example.Test", "helper", "src/Test.java", "old body", "new body");
-        AnalysisResult result = new AnalysisResult("com.example.Test.method", true, List.of(changed));
+        AnalysisResult result = new AnalysisResult("com.example.Test.method", true, "", "", List.of(changed));
 
         int score = generator.calculateConfidence(result);
 
@@ -74,7 +74,7 @@ class ReportGeneratorTest {
     void reportContainsChangedMethods() {
         ChangedMethod changed = new ChangedMethod(
                 "com.example.Test", "helper", "src/Test.java", "old body", "new body");
-        AnalysisResult result = new AnalysisResult("com.example.Test.method", false, List.of(changed));
+        AnalysisResult result = new AnalysisResult("com.example.Test.method", false, "", "", List.of(changed));
 
         String report = generator.generateReport(result);
 
