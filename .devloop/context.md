@@ -69,6 +69,8 @@ Primary requirement source: `Requirements.txt`.
 - [2026-06-28] Project Foundation created with Maven, CLI, logging, package
   skeleton, and initial tests.
 - [2026-06-28] Java target changed from 21 to 17 after user approval.
+- [2026-06-28] Input validation added for repository path, branch names, branch
+  pair, and fully qualified breaking method.
 
 ## Known Issues
 

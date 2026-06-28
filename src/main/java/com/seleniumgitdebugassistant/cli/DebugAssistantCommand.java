@@ -1,5 +1,6 @@
 package com.seleniumgitdebugassistant.cli;
 
+import com.seleniumgitdebugassistant.model.AnalysisRequest;
 import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -19,6 +20,8 @@ public final class DebugAssistantCommand implements Callable<Integer> {
     private static final Logger LOGGER = LoggerFactory.getLogger(DebugAssistantCommand.class);
 
     private final PrintWriter out;
+    private final PrintWriter err;
+    private final InputValidator inputValidator;
 
     @Option(names = {"-r", "--repository"}, required = true, description = "Path to the target Git repository.")
     private Path repositoryPath;
@@ -33,20 +36,38 @@ public final class DebugAssistantCommand implements Callable<Integer> {
     private String breakingMethod;
 
     public DebugAssistantCommand() {
-        this(new PrintWriter(System.out, true));
+        this(new PrintWriter(System.out, true), new PrintWriter(System.err, true), new InputValidator());
     }
 
     DebugAssistantCommand(PrintWriter out) {
+        this(out, new PrintWriter(System.err, true), new InputValidator());
+    }
+
+    DebugAssistantCommand(PrintWriter out, PrintWriter err) {
+        this(out, err, new InputValidator());
+    }
+
+    private DebugAssistantCommand(PrintWriter out, PrintWriter err, InputValidator inputValidator) {
         this.out = Objects.requireNonNull(out, "out must not be null");
+        this.err = Objects.requireNonNull(err, "err must not be null");
+        this.inputValidator = Objects.requireNonNull(inputValidator, "inputValidator must not be null");
     }
 
     @Override
     public Integer call() {
         LOGGER.info("Starting Selenium Git Debug Assistant foundation workflow");
-        out.printf("Repository: %s%n", repositoryPath);
-        out.printf("Passing branch: %s%n", passingBranch);
-        out.printf("Failing branch: %s%n", failingBranch);
-        out.printf("Breaking method: %s%n", breakingMethod);
+        AnalysisRequest request = new AnalysisRequest(repositoryPath, passingBranch, failingBranch, breakingMethod);
+        InputValidationResult validationResult = inputValidator.validate(request);
+        if (!validationResult.isValid()) {
+            err.println("Invalid input:");
+            validationResult.errors().forEach(error -> err.println("- " + error));
+            return 2;
+        }
+
+        out.printf("Repository: %s%n", request.repositoryPath());
+        out.printf("Passing branch: %s%n", request.passingBranch());
+        out.printf("Failing branch: %s%n", request.failingBranch());
+        out.printf("Breaking method: %s%n", request.breakingMethod());
         out.println("Analysis workflow is not implemented yet.");
         return 0;
     }
