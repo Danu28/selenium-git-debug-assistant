@@ -71,10 +71,17 @@ Primary requirement source: `Requirements.txt`.
 - [2026-06-28] Java target changed from 21 to 17 after user approval.
 - [2026-06-28] Input validation added for repository path, branch names, branch
   pair, and fully qualified breaking method.
+- [2026-06-28] Git repository services added for opening repositories, branch
+  checkout, changed-file comparison, path history, and file content lookup.
 
 ## Known Issues
 
 - None currently.
+
+## Testing Notes
+
+- JGit may log a sandbox-only warning when it cannot save user filesystem config
+  under `C:\Users\dhanu\.config`; this does not affect test results.
 
 ## Testing Strategy
 

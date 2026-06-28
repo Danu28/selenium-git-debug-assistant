@@ -2,7 +2,7 @@
   "metadata": {
     "total_tasks": 6,
     "created_at": "2026-06-28T00:00:00Z",
-    "last_updated": "2026-06-28T05:57:54Z",
+    "last_updated": "2026-06-28T06:04:28Z",
     "version": "1.0"
   },
   "tasks": [
@@ -64,15 +64,22 @@
       "id": 3,
       "title": "Implement Git repository services",
       "description": "Load repositories, checkout branches, compare branches, detect changed files, and retrieve Git log/show data using JGit.",
-      "status": "pending",
+      "status": "done",
       "priority": "high",
       "dependencies": [1, 2],
       "estimated_effort": "high",
       "type": "implementation",
       "created_at": "2026-06-28T00:00:00Z",
-      "completed_at": null,
-      "notes": null,
-      "files_created": [],
+      "completed_at": "2026-06-28T06:04:28Z",
+      "notes": "Added JGit service and temp-repository tests. `mvn test` passes with 10 tests.",
+      "files_created": [
+        "src/main/java/com/seleniumgitdebugassistant/git/GitChangeType.java",
+        "src/main/java/com/seleniumgitdebugassistant/git/GitChangedFile.java",
+        "src/main/java/com/seleniumgitdebugassistant/git/GitCommitInfo.java",
+        "src/main/java/com/seleniumgitdebugassistant/git/GitRepositoryException.java",
+        "src/main/java/com/seleniumgitdebugassistant/git/GitRepositoryService.java",
+        "src/test/java/com/seleniumgitdebugassistant/git/GitRepositoryServiceTest.java"
+      ],
       "files_modified": []
     },
     {
