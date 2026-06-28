@@ -2,7 +2,7 @@
   "metadata": {
     "total_tasks": 6,
     "created_at": "2026-06-28T00:00:00Z",
-    "last_updated": "2026-06-28T12:01:38Z",
+    "last_updated": "2026-06-28T12:05:02Z",
     "version": "1.0"
   },
   "tasks": [
@@ -129,16 +129,22 @@
       "id": 6,
       "title": "Implement report and scoring",
       "description": "Generate a professional console report with suspicious commits, confidence score, and explainable reasons.",
-      "status": "pending",
+      "status": "done",
       "priority": "medium",
       "dependencies": [5],
       "estimated_effort": "medium",
       "type": "implementation",
       "created_at": "2026-06-28T00:00:00Z",
-      "completed_at": null,
-      "notes": null,
-      "files_created": [],
-      "files_modified": []
+      "completed_at": "2026-06-28T12:05:02Z",
+      "notes": "Added ReportGenerator with confidence scoring, wired AnalysisService+ReportGenerator into CLI command, updated tests. `mvn test` passes with 33 tests.",
+      "files_created": [
+        "src/main/java/com/seleniumgitdebugassistant/service/ReportGenerator.java",
+        "src/test/java/com/seleniumgitdebugassistant/service/ReportGeneratorTest.java"
+      ],
+      "files_modified": [
+        "src/main/java/com/seleniumgitdebugassistant/cli/DebugAssistantCommand.java",
+        "src/test/java/com/seleniumgitdebugassistant/cli/DebugAssistantCommandTest.java"
+      ]
     }
   ]
 }

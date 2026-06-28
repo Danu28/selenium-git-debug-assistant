@@ -73,10 +73,14 @@ Primary requirement source: `Requirements.txt`.
   pair, and fully qualified breaking method.
 - [2026-06-28] Git repository services added for opening repositories, branch
   checkout, changed-file comparison, path history, and file content lookup.
+- [2026-06-28] Java method parsing implemented using JavaParser AST.
+- [2026-06-28] Changed method analysis implemented with DiffAnalyzer and AnalysisService.
+- [2026-06-28] Report and scoring implemented with ReportGenerator and CLI integration.
 
 ## Known Issues
 
-- None currently.
+- ReportGenerator does not yet list specific Git commits (just changed method files).
+- Confidence scoring is heuristic-based and can be refined with real-world data.
 
 ## Testing Notes
 
@@ -95,4 +99,4 @@ Primary requirement source: `Requirements.txt`.
 - Update `.devloop/state.json` and `.devloop/tasks.json` after progress.
 - Do not implement Git analysis or Java parsing during Project Foundation.
 
-**Last Updated**: 2026-06-28
+**Last Updated**: 2026-06-28T12:05:02Z

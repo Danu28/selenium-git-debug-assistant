@@ -6,15 +6,15 @@
   },
   "execution": {
     "mode": "execution",
-    "current_task_id": 6,
-    "last_completed_task_id": 5,
-    "status": "idle",
-    "last_updated": "2026-06-28T12:01:38Z"
+    "current_task_id": null,
+    "last_completed_task_id": 6,
+    "status": "completed",
+    "last_updated": "2026-06-28T12:05:02Z"
   },
   "progress": {
     "total_tasks": 6,
-    "completed_tasks": [1, 2, 3, 4, 5],
-    "pending_tasks": [6]
+    "completed_tasks": [1, 2, 3, 4, 5, 6],
+    "pending_tasks": []
   },
   "error": {
     "has_error": false,
@@ -23,7 +23,7 @@
     "error_count": 0
   },
   "checkpoint": {
-    "last_safe_state": "Analysis service complete; mvn test passes with 24 tests",
-    "last_checkpoint_at": "2026-06-28T12:01:38Z"
+    "last_safe_state": "All 6 tasks complete; mvn test passes with 33 tests",
+    "last_checkpoint_at": "2026-06-28T12:05:02Z"
   }
 }

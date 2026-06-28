@@ -1,10 +1,18 @@
 package com.seleniumgitdebugassistant.cli;
 
+import com.seleniumgitdebugassistant.diff.DiffAnalyzer;
+import com.seleniumgitdebugassistant.git.GitRepositoryService;
 import com.seleniumgitdebugassistant.model.AnalysisRequest;
+import com.seleniumgitdebugassistant.model.AnalysisResult;
+import com.seleniumgitdebugassistant.parser.JavaParserService;
+import com.seleniumgitdebugassistant.service.AnalysisService;
+import com.seleniumgitdebugassistant.service.ReportGenerator;
+
 import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.concurrent.Callable;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
@@ -22,6 +30,8 @@ public final class DebugAssistantCommand implements Callable<Integer> {
     private final PrintWriter out;
     private final PrintWriter err;
     private final InputValidator inputValidator;
+    private final AnalysisService analysisService;
+    private final ReportGenerator reportGenerator;
 
     @Option(names = {"-r", "--repository"}, required = true, description = "Path to the target Git repository.")
     private Path repositoryPath;
@@ -36,27 +46,35 @@ public final class DebugAssistantCommand implements Callable<Integer> {
     private String breakingMethod;
 
     public DebugAssistantCommand() {
-        this(new PrintWriter(System.out, true), new PrintWriter(System.err, true), new InputValidator());
+        this(new PrintWriter(System.out, true), new PrintWriter(System.err, true),
+                new InputValidator(), defaultAnalysisService(), new ReportGenerator());
     }
 
     DebugAssistantCommand(PrintWriter out) {
-        this(out, new PrintWriter(System.err, true), new InputValidator());
+        this(out, new PrintWriter(System.err, true), new InputValidator(), defaultAnalysisService(),
+                new ReportGenerator());
     }
 
     DebugAssistantCommand(PrintWriter out, PrintWriter err) {
-        this(out, err, new InputValidator());
+        this(out, err, new InputValidator(), defaultAnalysisService(), new ReportGenerator());
     }
 
-    private DebugAssistantCommand(PrintWriter out, PrintWriter err, InputValidator inputValidator) {
+    DebugAssistantCommand(PrintWriter out, PrintWriter err, InputValidator inputValidator,
+                          AnalysisService analysisService, ReportGenerator reportGenerator) {
         this.out = Objects.requireNonNull(out, "out must not be null");
         this.err = Objects.requireNonNull(err, "err must not be null");
         this.inputValidator = Objects.requireNonNull(inputValidator, "inputValidator must not be null");
+        this.analysisService = Objects.requireNonNull(analysisService, "analysisService must not be null");
+        this.reportGenerator = Objects.requireNonNull(reportGenerator, "reportGenerator must not be null");
     }
 
     @Override
     public Integer call() {
-        LOGGER.info("Starting Selenium Git Debug Assistant foundation workflow");
-        AnalysisRequest request = new AnalysisRequest(repositoryPath, passingBranch, failingBranch, breakingMethod);
+        LOGGER.info("Starting Selenium Git Debug Assistant analysis");
+
+        AnalysisRequest request = new AnalysisRequest(
+                repositoryPath, passingBranch, failingBranch, breakingMethod);
+
         InputValidationResult validationResult = inputValidator.validate(request);
         if (!validationResult.isValid()) {
             err.println("Invalid input:");
@@ -64,11 +82,22 @@ public final class DebugAssistantCommand implements Callable<Integer> {
             return 2;
         }
 
-        out.printf("Repository: %s%n", request.repositoryPath());
-        out.printf("Passing branch: %s%n", request.passingBranch());
-        out.printf("Failing branch: %s%n", request.failingBranch());
-        out.printf("Breaking method: %s%n", request.breakingMethod());
-        out.println("Analysis workflow is not implemented yet.");
-        return 0;
+        try {
+            AnalysisResult result = analysisService.analyze(request);
+            String report = reportGenerator.generateReport(result);
+            out.println(report);
+            return result.totalChangedMethods() > 0 ? 0 : 1;
+        } catch (Exception exception) {
+            LOGGER.error("Analysis failed", exception);
+            err.println("Error: " + exception.getMessage());
+            return 2;
+        }
+    }
+
+    private static AnalysisService defaultAnalysisService() {
+        return new AnalysisService(
+                new GitRepositoryService(),
+                new JavaParserService(),
+                new DiffAnalyzer());
     }
 }
