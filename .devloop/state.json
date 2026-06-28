@@ -6,15 +6,15 @@
   },
   "execution": {
     "mode": "execution",
-    "current_task_id": 5,
-    "last_completed_task_id": 4,
+    "current_task_id": 6,
+    "last_completed_task_id": 5,
     "status": "idle",
-    "last_updated": "2026-06-28T11:56:35Z"
+    "last_updated": "2026-06-28T12:01:38Z"
   },
   "progress": {
     "total_tasks": 6,
-    "completed_tasks": [1, 2, 3, 4],
-    "pending_tasks": [5, 6]
+    "completed_tasks": [1, 2, 3, 4, 5],
+    "pending_tasks": [6]
   },
   "error": {
     "has_error": false,
@@ -23,7 +23,7 @@
     "error_count": 0
   },
   "checkpoint": {
-    "last_safe_state": "JavaParser service complete; mvn test passes with 16 tests",
-    "last_checkpoint_at": "2026-06-28T11:56:35Z"
+    "last_safe_state": "Analysis service complete; mvn test passes with 24 tests",
+    "last_checkpoint_at": "2026-06-28T12:01:38Z"
   }
 }
