@@ -46,7 +46,7 @@ public final class AnalysisService {
                     git, request.passingBranch(), request.failingBranch());
 
             List<GitChangedFile> javaFiles = changedFiles.stream()
-                    .filter(f -> f.displayPath().endsWith(".java"))
+                    .filter(f -> f.displayPath() != null && f.displayPath().endsWith(".java"))
                     .toList();
 
             if (javaFiles.isEmpty()) {
@@ -58,9 +58,10 @@ public final class AnalysisService {
 
             for (GitChangedFile changedFile : javaFiles) {
                 String path = changedFile.displayPath();
-                String failingSource = gitService.showFile(git, request.failingBranch(), path);
+                if (path == null) continue;
 
                 try {
+                    String failingSource = gitService.showFile(git, request.failingBranch(), path);
                     breakingParsed = parserService.parseMethod(failingSource, simpleClassName, methodName);
                     breakingFound = true;
                     break;
@@ -82,8 +83,10 @@ public final class AnalysisService {
 
             for (GitChangedFile changedFile : javaFiles) {
                 String path = changedFile.displayPath();
-                String passingSource = gitService.showFile(git, request.passingBranch(), path);
-                String failingSource = gitService.showFile(git, request.failingBranch(), path);
+                if (path == null) continue;
+
+                String passingSource = safeShowFile(git, request.passingBranch(), path);
+                String failingSource = safeShowFile(git, request.failingBranch(), path);
 
                 if (!breakingChanged) {
                     breakingChanged = diffAnalyzer.methodChanged(
@@ -101,8 +104,10 @@ public final class AnalysisService {
 
             for (GitChangedFile changedFile : javaFiles) {
                 String path = changedFile.displayPath();
-                String passingSource = gitService.showFile(git, request.passingBranch(), path);
-                String failingSource = gitService.showFile(git, request.failingBranch(), path);
+                if (path == null) continue;
+
+                String passingSource = safeShowFile(git, request.passingBranch(), path);
+                String failingSource = safeShowFile(git, request.failingBranch(), path);
 
                 for (String calledMethodName : callGraphNames) {
                     boolean changed = diffAnalyzer.methodChanged(
@@ -128,6 +133,14 @@ public final class AnalysisService {
 
             return new AnalysisResult(breakingFqn, breakingChanged,
                     breakingPassingBody, breakingFailingBody, filtered);
+        }
+    }
+
+    private String safeShowFile(Git git, String ref, String path) {
+        try {
+            return gitService.showFile(git, ref, path);
+        } catch (Exception e) {
+            return "";
         }
     }
 }

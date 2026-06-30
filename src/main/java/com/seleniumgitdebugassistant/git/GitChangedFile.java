@@ -8,14 +8,16 @@ public record GitChangedFile(
         GitChangeType changeType) {
 
     public GitChangedFile {
-        Objects.requireNonNull(newPath, "newPath must not be null");
         Objects.requireNonNull(changeType, "changeType must not be null");
     }
 
     public String displayPath() {
-        if (changeType == GitChangeType.DELETE && oldPath != null) {
+        if (changeType == GitChangeType.DELETE) {
             return oldPath;
         }
-        return newPath;
+        if (changeType == GitChangeType.ADD) {
+            return newPath;
+        }
+        return newPath != null ? newPath : oldPath;
     }
 }
