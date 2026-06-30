@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.StreamSupport;
@@ -17,6 +18,7 @@ import org.eclipse.jgit.lib.ObjectReader;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.treewalk.CanonicalTreeParser;
+import org.eclipse.jgit.treewalk.TreeWalk;
 
 public final class GitRepositoryService {
 
@@ -103,6 +105,31 @@ public final class GitRepositoryService {
         } catch (IOException exception) {
             throw new GitRepositoryException("Unable to read file at " + ref + ": " + path, exception);
         }
+    }
+
+    public List<String> listFiles(Git git, String ref, String suffix) {
+        Objects.requireNonNull(git, "git must not be null");
+        requireText(ref, "ref");
+        Objects.requireNonNull(suffix, "suffix must not be null");
+
+        List<String> files = new ArrayList<>();
+        try {
+            Repository repository = git.getRepository();
+            ObjectId treeId = resolve(repository, ref + "^{tree}");
+            try (TreeWalk walk = new TreeWalk(repository)) {
+                walk.addTree(treeId);
+                walk.setRecursive(true);
+                while (walk.next()) {
+                    String path = walk.getPathString();
+                    if (path.endsWith(suffix)) {
+                        files.add(path);
+                    }
+                }
+            }
+        } catch (IOException exception) {
+            throw new GitRepositoryException("Unable to list files at " + ref, exception);
+        }
+        return files;
     }
 
     private CanonicalTreeParser treeParser(Repository repository, ObjectReader reader, String ref)

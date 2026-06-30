@@ -8,11 +8,15 @@ import com.seleniumgitdebugassistant.parser.JavaParserService;
 import com.seleniumgitdebugassistant.service.AnalysisService;
 import com.seleniumgitdebugassistant.service.ReportGenerator;
 
+import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.lib.Repository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import picocli.CommandLine.Command;
@@ -82,6 +86,21 @@ public final class DebugAssistantCommand implements Callable<Integer> {
             return 2;
         }
 
+        try (Git git = Git.open(repositoryPath.toFile())) {
+            Repository repo = git.getRepository();
+            if (repo.resolve(passingBranch) == null) {
+                err.println("Error: Passing branch not found: " + passingBranch);
+                return 2;
+            }
+            if (repo.resolve(failingBranch) == null) {
+                err.println("Error: Failing branch not found: " + failingBranch);
+                return 2;
+            }
+        } catch (IOException e) {
+            err.println("Error: Unable to verify branches: " + e.getMessage());
+            return 2;
+        }
+
         try {
             AnalysisResult result = analysisService.analyze(request);
             String report = reportGenerator.generateReport(result);
@@ -90,6 +109,9 @@ public final class DebugAssistantCommand implements Callable<Integer> {
         } catch (Exception exception) {
             LOGGER.error("Analysis failed", exception);
             err.println("Error: " + exception.getMessage());
+            StringWriter sw = new StringWriter();
+            exception.printStackTrace(new PrintWriter(sw));
+            err.println(sw.toString());
             return 2;
         }
     }

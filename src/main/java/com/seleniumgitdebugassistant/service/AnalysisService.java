@@ -1,5 +1,8 @@
 package com.seleniumgitdebugassistant.service;
 
+import com.github.javaparser.StaticJavaParser;
+import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.body.TypeDeclaration;
 import com.seleniumgitdebugassistant.diff.DiffAnalyzer;
 import com.seleniumgitdebugassistant.git.GitChangedFile;
 import com.seleniumgitdebugassistant.git.GitRepositoryService;
@@ -12,6 +15,7 @@ import com.seleniumgitdebugassistant.parser.JavaParserService;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -70,6 +74,21 @@ public final class AnalysisService {
             }
 
             if (!breakingFound || breakingParsed == null) {
+                List<String> allJavaFiles = gitService.listFiles(
+                        git, request.failingBranch(), ".java");
+                for (String path : allJavaFiles) {
+                    try {
+                        String failingSource = gitService.showFile(git, request.failingBranch(), path);
+                        breakingParsed = parserService.parseMethod(
+                                failingSource, simpleClassName, methodName);
+                        breakingFound = true;
+                        break;
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+
+            if (!breakingFound || breakingParsed == null) {
                 return AnalysisResult.noChanges(breakingFqn);
             }
 
@@ -110,17 +129,21 @@ public final class AnalysisService {
                 String failingSource = safeShowFile(git, request.failingBranch(), path);
 
                 for (String calledMethodName : callGraphNames) {
-                    boolean changed = diffAnalyzer.methodChanged(
-                            passingSource, failingSource, simpleClassName, calledMethodName);
+                    boolean changed = methodChangedInAnyClass(
+                            passingSource, failingSource, calledMethodName);
 
-                    String passBody = changed
-                            ? diffAnalyzer.tryExtractMethodBody(
-                                    passingSource, simpleClassName, calledMethodName).orElse("")
-                            : "";
-                    String failBody = changed
-                            ? diffAnalyzer.tryExtractMethodBody(
-                                    failingSource, simpleClassName, calledMethodName).orElse("")
-                            : "";
+                    String passBody = "";
+                    String failBody = "";
+                    if (changed) {
+                        String foundClass = findClassWithMethod(
+                                failingSource, calledMethodName);
+                        if (foundClass != null) {
+                            passBody = diffAnalyzer.tryExtractMethodBody(
+                                    passingSource, foundClass, calledMethodName).orElse("");
+                            failBody = diffAnalyzer.tryExtractMethodBody(
+                                    failingSource, foundClass, calledMethodName).orElse("");
+                        }
+                    }
 
                     callGraphChanges.add(new ChangedMethod(
                             className, calledMethodName, path, passBody, failBody));
@@ -142,5 +165,30 @@ public final class AnalysisService {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    private boolean methodChangedInAnyClass(String sourceA, String sourceB, String methodName) {
+        return findClassWithMethod(sourceA, methodName) != null
+                || findClassWithMethod(sourceB, methodName) != null
+                ? diffAnalyzer.methodChangedInAnyClass(sourceA, sourceB, methodName)
+                : false;
+    }
+
+    private String findClassWithMethod(String source, String methodName) {
+        try {
+            CompilationUnit cu = StaticJavaParser.parse(source);
+            for (TypeDeclaration<?> type : cu.getTypes()) {
+                if (!type.getMethodsByName(methodName).isEmpty()) {
+                    return type.getNameAsString();
+                }
+                for (var nested : type.findAll(TypeDeclaration.class)) {
+                    if (!nested.getMethodsByName(methodName).isEmpty()) {
+                        return nested.getNameAsString();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 }

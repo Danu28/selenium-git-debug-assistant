@@ -6,8 +6,10 @@ import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 import com.github.javaparser.ast.stmt.BlockStmt;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 public final class DiffAnalyzer {
 
@@ -27,6 +29,31 @@ public final class DiffAnalyzer {
             return true;
         }
         return !bodyA.get().equals(bodyB.get());
+    }
+
+    public boolean methodChangedInAnyClass(String sourceA, String sourceB, String methodName) {
+        Set<String> classNames = new HashSet<>();
+        extractAllClassNames(sourceA, classNames);
+        extractAllClassNames(sourceB, classNames);
+        for (String cn : classNames) {
+            if (methodChanged(sourceA, sourceB, cn, methodName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void extractAllClassNames(String source, Set<String> classNames) {
+        try {
+            CompilationUnit cu = StaticJavaParser.parse(source);
+            for (TypeDeclaration<?> type : cu.getTypes()) {
+                classNames.add(type.getNameAsString());
+                for (var nested : type.findAll(TypeDeclaration.class)) {
+                    classNames.add(nested.getNameAsString());
+                }
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     public Optional<String> tryExtractMethodBody(String source, String className, String methodName) {

@@ -53,10 +53,11 @@ public final class JavaParserService {
         for (Statement statement : statements) {
             statement.findAll(MethodCallExpr.class).forEach(expr -> {
                 String methodName = expr.getNameAsString();
-                if (seenMethods.add(methodName)) {
-                    String scope = expr.getScope()
-                            .map(Object::toString)
-                            .orElse(null);
+                String scope = expr.getScope()
+                        .map(Object::toString)
+                        .orElse(null);
+                String dedupKey = scope != null ? scope + "." + methodName : methodName;
+                if (seenMethods.add(dedupKey)) {
                     int line = expr.getBegin().map(p -> p.line).orElse(0);
                     calls.add(new MethodCall(scope, methodName, line));
                 }
