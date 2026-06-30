@@ -11,6 +11,7 @@ import com.seleniumgitdebugassistant.model.ParsedMethod;
 import com.seleniumgitdebugassistant.parser.JavaParserService;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -94,6 +95,24 @@ public final class AnalysisService {
             Set<String> callGraphNames = breakingParsed.calls().stream()
                     .map(MethodCall::methodName)
                     .collect(Collectors.toSet());
+
+            Set<String> level1Names = new HashSet<>(callGraphNames);
+            for (String l1Name : level1Names) {
+                for (GitChangedFile changedFile : javaFiles) {
+                    String path = changedFile.displayPath();
+                    if (path == null) continue;
+                    String source = safeShowFile(git, request.failingBranch(), path);
+                    String l1Class = diffAnalyzer.findClassWithMethod(source, l1Name);
+                    if (l1Class != null) {
+                        try {
+                            ParsedMethod parsed = parserService.parseMethod(source, l1Class, l1Name);
+                            parsed.calls().forEach(c -> callGraphNames.add(c.methodName()));
+                        } catch (Exception ignored) {
+                        }
+                        break;
+                    }
+                }
+            }
 
             boolean breakingChanged = false;
             String breakingPassingBody = "";
