@@ -132,6 +132,35 @@ public final class GitRepositoryService {
         return files;
     }
 
+    public String findFileContainingClass(Git git, String ref, String className) {
+        Objects.requireNonNull(git, "git must not be null");
+        requireText(ref, "ref");
+        requireText(className, "className");
+
+        try {
+            Repository repository = git.getRepository();
+            ObjectId treeId = resolve(repository, ref + "^{tree}");
+            try (TreeWalk walk = new TreeWalk(repository)) {
+                walk.addTree(treeId);
+                walk.setRecursive(true);
+                while (walk.next()) {
+                    String path = walk.getPathString();
+                    if (!path.endsWith(".java")) continue;
+                    ObjectLoader loader = repository.open(walk.getObjectId(0));
+                    String content = new String(loader.getBytes(), StandardCharsets.UTF_8);
+                    if (content.contains("class " + className + " ")
+                            || content.contains("class " + className + "<")
+                            || content.contains("class " + className + "{")) {
+                        return path;
+                    }
+                }
+            }
+        } catch (IOException exception) {
+            throw new GitRepositoryException("Unable to search files at " + ref, exception);
+        }
+        return null;
+    }
+
     private CanonicalTreeParser treeParser(Repository repository, ObjectReader reader, String ref)
             throws IOException {
         ObjectId treeId = resolve(repository, ref + "^{tree}");
